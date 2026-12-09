@@ -106,6 +106,7 @@ Checked on npm on 2026-12-09. Peer ranges were read from each package's `peerDep
 ## The DOM–WebGL contract
 
 - **One store** (`src/state/store.ts`, a vanilla zustand store) with slices: `prefs` (sound, haptics, motion, visuals), `route`, `journey` (active section, progress per section), `digest` (input, bits, flipped count, version, wave start), `pointer`, `quality` (tier, DPR), `status` (ready, animating, context lost).
+- **Built so far (Phase 1):** `digest` (the exact input, hex, bits, flipped indices, version, `changedAt`), `webgl` (`pending`, `ready`, `lite` or `failed`; the hero hides its 2D spiral when `ready`), and `anchors.heroFigure`, the viewport rectangle of the hero's square slot, published by `useSceneAnchor` so the camera frames the field inside it.
 - **The DOM writes intent** (preferences, section progress, digest bits). **WebGL writes status** (ready, tier, context lost).
 - **The frame loop reads with `store.getState()`**, never through React hooks, so nothing re-renders per frame. Discrete events (a digest change, a Dive) arrive through `store.subscribe` or the typed emitter in `events.ts`.
 - **Anchors.** DOM elements that the scene must respect (the text column, relief labels) register with `useSceneAnchor(id, ref)`. Their rectangles are tracked with `ResizeObserver` and scroll. The camera fit uses them to keep the field clear of text; relief labels are positioned by writing CSS transforms directly in the frame loop.
@@ -141,9 +142,9 @@ One `DataTexture` (RG, 32-bit float, nearest filtering): R is height, G is heat.
 A square pin with a 45° chamfered top and no bottom face: top quad, four chamfer quads and four sides, 18 triangles, flat normals, plus a `facet` attribute (0 side, 1 chamfer, 2 top). Low tier drops the chamfer (10 triangles). Pins are drawn with one `InstancedMesh`; position comes from `gl_InstanceID`, so there are no per-instance attributes. Frustum culling is off and the bounding sphere covers the whole field.
 
 ### Material (`pinMaterial.ts`)
-`MeshPhysicalMaterial` (metal, roughness and anisotropy by facet, iridescence for the heat tint), extended with a small `patchMaterial` helper on `onBeforeCompile`. Each patch names the three.js chunk it hooks, and the helper throws in development if that chunk is missing, so a three.js upgrade cannot silently break shading.
+`MeshPhysicalMaterial` (metal, roughness by facet, heat as a reflectance tint toward Heat Blue), extended with a small `patchMaterial` helper on `onBeforeCompile`. Each patch names the three.js chunk it hooks, and the helper throws in development if that chunk is missing, so a three.js upgrade cannot silently break shading.
 - **Vertex:** read height and heat, translate the pin, pass heat, facet and cell coordinates on.
-- **Fragment:** roughness and anisotropy per facet; heightfield ambient occlusion from 4 to 8 neighbours; heightfield shadows by marching 4 to 12 steps toward the key light through the height texture (no shadow maps); iridescence intensity equal to heat with a fixed film thickness.
+- **Fragment:** roughness per facet; heat blends the base colour toward Heat Blue; heightfield occlusion from neighbour heights (gaps and cavities); heightfield shadows by marching 4 to 12 steps toward the key light through the height texture (no shadow maps); a light pool around the relief; and, after colour-space conversion, unlit pins mix into the page's obsidian so the field has no edge.
 
 ### Lighting
 At start-up a small studio scene of emissive rectangles is turned into the environment with `PMREMGenerator.fromScene` (rerun only when the tier changes). A directional light provides the key; its direction also feeds the heightfield shadows. The plinth is one chamfered box with its own material.
@@ -170,7 +171,8 @@ When the composer runs, renderer tone mapping is off and tone mapping is the las
 2. Every call carries a sequence number; results older than the latest are dropped, so fast typing never shows a stale hash.
 3. The store receives bits, flipped positions, count and a wave start time.
 4. The field schedules the wave from the centre, ordered by spiral radius, and sets heat on flipped footprints.
-5. The DOM's split-flap readout uses the same wave start and speed to time each character: character *k* holds bits 4k to 4k+3, whose spiral radii give its delay.
+5. The DOM's split-flap readout uses the same wave start and speed to time each character: character *k* holds bits 4k to 4k+3, and its delay is the mean arrival time of those four positions (`nibbleDelayMs`).
+6. **Interruption (D-037):** every delay depends only on position, never on which bits flipped, so waves cannot overtake each other. A newer digest replaces pending targets and pending heat; each dot, pin and character changes straight to the newest value when the newest wave reaches it.
 
 ## Quality
 
@@ -184,7 +186,7 @@ When the composer runs, renderer tone mapping is off and tone mapping is the las
 | 0 Static | | | | | | Posters and HTML only |
 
 ### Choosing a tier
-1. **Static** if Visuals is set to Lite, Save-Data is on, WebGL2 is unavailable, or a context created with `failIfMajorPerformanceCaveat` fails (software rendering).
+1. **Static** if Visuals is set to Lite, Save-Data is on, WebGL2 is unavailable, a context created with `failIfMajorPerformanceCaveat` fails, or the renderer is a known software rasterizer (SwiftShader, llvmpipe; D-039). `?tier=` overrides everything except a missing WebGL2.
 2. **A hint from the GPU name** when the browser exposes it: Apple M-series, NVIDIA and AMD discrete start High; Intel integrated starts Medium; recent phone GPUs start Medium, older ones Low. **A hidden GPU name on a desktop starts High** (the lesson from Brave), and an unknown phone starts Medium.
 3. **The governor decides from measured frame time:** the rolling median of the last 60 frames (GPU time through `EXT_disjoint_timer_query_webgl2` where available, otherwise frame intervals). Above 20 ms for 1.5 s it first lowers DPR by 0.25 down to 0.75, then drops a tier. Below 11 ms for 8 s it raises DPR within the tier's cap. It never raises a tier more than once per session, and it never changes tier during the opening or a Dive.
 4. A tier change rebuilds the instance count and the height texture; the digest, section and every source recompute at the new resolution.

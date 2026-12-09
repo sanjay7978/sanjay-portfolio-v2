@@ -4,10 +4,10 @@ The live status of the project. Read it first; update it last.
 
 ## Status
 
-- **Phase:** 1, signature prototype. Steps 1.1 to 1.3 are done (2026-12-09); 1.4 to 1.8 are next.
+- **Phase:** 1, signature prototype. Steps 1.1 to 1.7 are done (2026-12-09). Step 1.8 needs Sanjay: frame times in a normal browser, a real phone, one first-time viewer, then his sign-off. Everything for it is in `docs/PHASE1_SIGNOFF.md`.
 - **Gate:** on 2026-12-09 Sanjay approved Bitfield (D-001), chose AI engineering as the positioning (D-028), picked the projects (D-029, D-030) and approved installing what the project needs. Type, palette and mark (D-009, D-010, D-021) are confirmed at the Phase 1 visual sign-off.
-- **Code:** a Next.js 16.5.1 app whose hero works fully in the DOM: name, lead, live SHA-256 digest with split-flap readout, and a 2D spiral of the bits. The 3D field is not built yet.
-- **Repository:** private, https://github.com/sanjay7978/sanjay-portfolio-v2. Pull request #1 (Phase 0 docs and Phase 1.1 to 1.3) was merged into `main` on 2026-12-09 with CI passing. Start new work from `main` on a new branch. CI runs lint, unit tests, build, type-check and Playwright on every pull request.
+- **Code:** the hero works in the DOM (Lite) and in WebGL: a titanium pin field under a pool of light shows `sha256` of the input in relief, and each edit sends one wave through the field, the 2D spiral and the hex readout. A 2.4 s opening raises the relief while the camera tilts and the light sweeps; the pointer presses the pins.
+- **Repository:** private, https://github.com/sanjay7978/sanjay-portfolio-v2. Pull request #1 (Phase 0 docs and 1.1 to 1.3) is merged. Current work is on branch `claude/p1-review-and-field`: Codex's review is committed; everything since is **not committed yet**.
 
 ## How to run
 
@@ -15,39 +15,36 @@ The live status of the project. Read it first; update it last.
 nvm use                      # Node 24 from .nvmrc (the machine default is 25)
 npm install
 npm run dev -- --port 3100
-npm test                     # 55 unit tests
-npm run test:e2e             # 8 Playwright tests, desktop and phone, including axe
-node scripts/shots.mjs phase1   # review screenshots, dev server must be running
+npm test                     # 94 unit tests
+npm run test:e2e             # 18 Playwright tests, desktop and phone, including axe
+node scripts/shots.mjs <folder>    # DOM review screenshots, five viewports and reduced motion
+node scripts/stills.mjs <folder>   # WebGL stills: Plan and Raking, desktop and portrait, colour and grey
 ```
+
+Debug flags: `?tier=0..3` (forces a tier; headless Chromium reports software rendering, so it gets Lite without one), `?shot=plan|raking`, `?stats`, `?freeze` (stop once settled), `?noopening`, `?lite`.
 
 ## What exists
 
 | Path | Contents |
 |---|---|
-| `src/app/` | Root layout (fonts, token CSS, header), home page, global styles |
-| `src/design/tokens.ts`, `motion.ts` | Colour, type, spacing, layout, z-index, durations, easings, springs |
+| `src/app/` | Root layout (fonts, token CSS, header, WebGL mount), home page, global styles |
+| `src/design/` | Tokens and motion values |
 | `src/content/profile.ts` | Verified facts used by the hero |
-| `src/components/layout/` | `SiteHeader` (Email, GitHub, LinkedIn only: other destinations do not exist yet), `SkipLink` |
-| `src/components/sections/` | `Hero` (server; seed digest computed at build time), `HeroDigest` (client: input, hashing, live region) |
-| `src/components/ui/` | `SplitFlap` (only changed characters turn, timed to the wave), `DigestSpiral` (2D spiral, D-032) |
-| `src/state/store.ts` | The experience store; the hero already writes every digest change to it |
-| `src/lib/crypto/sha256.ts` | Web Crypto with a tested pure-TypeScript fallback; hex, bits, diff |
-| `src/lib/digest/spiral.ts` | Phyllotaxis positions, spacing, wave delays shared by DOM and WebGL |
-| `src/webgl/field/FieldSim.ts` | CPU spring simulation with waves, heat, actuator, sleep |
-| `src/webgl/field/sources/digest.ts` | Digest relief with precomputed footprints |
-| `src/webgl/core/quality.ts`, `governor.ts` | Tier table and selection; frame-time governor |
-| `tests/unit/` | 55 tests (Vitest) |
-| `tests/e2e/hero.spec.ts` | Seed digest, a one-character change flipping 126 bits, Escape, skip link, axe |
-| `scripts/shots.mjs` | Review screenshots (D-035) |
-| `docs/shots/phase1/` | 15 screenshots from 2026-12-09: four viewports and reduced motion, at seed, mid-wave and changed |
+| `src/components/` | Header, skip link, `Hero`, `HeroDigest` (input, hashing, result, caption, anchor), `SplitFlap`, `DigestSpiral` |
+| `src/state/` | The experience store (digest, WebGL status, anchors) and `useSceneAnchor` |
+| `src/lib/` | SHA-256, spiral maths and fixed wave delays, single-edit detection |
+| `src/webgl/` | Capability gate and lazy mount, Canvas with error and context-loss handling, frame driver and governor, stats overlay, `FieldSim`, digest relief, pin geometry and material, studio lighting, camera shots and fitting, the opening (`field/opening.ts`, `OpeningRunner.ts`) and the pointer actuator (`field/pointerMath.ts`, `PointerActuator.ts`) |
+| `tests/unit/` | 94 tests |
+| `tests/e2e/hero.spec.ts` | 18 tests: seed, one-character change, Escape, empty input, rapid edits, input stability, 320 px reflow, 44 px targets, skip link, axe |
+| `docs/PHASE1_SIGNOFF.md` | What Sanjay measures and checks for the 1.8 sign-off |
+| `docs/REVIEW_PHASE_1.3.md` | Codex's independent review; responses in D-036 to D-038 and D-040 |
+| `docs/shots/` | `phase1/` (original), `phase1-review/` (after the review fixes), `phase1-stills/` (WebGL stills, including one mid-wave frame) |
 
 ## Next steps
 
-1. **1.4 Experience shell.** `src/webgl/ExperienceMount.tsx` (a client component using `next/dynamic` with `ssr: false`), mounted from `layout.tsx`. The capability gate feeds `chooseInitialTier`. Canvas with `frameloop="demand"`, the governor, an error boundary, context-loss handling, and the debug flags `?tier=`, `?freeze`, `?stats`, `?lite`. When the field is ready, hide the 2D spiral; it stays as the Lite and loading view.
-2. **1.5 The field.** Pin geometry, `PinField` (InstancedMesh fed by a DataTexture of `FieldSim.height` and `heat`), the material patch, the studio environment, the plinth, camera shots Plan and Raking with fitting, AgX. It must read as a machined instrument, not a cube demo (risk 1): judge renders early.
-3. **1.6 The digest in matter.** Subscribe to `experienceStore` digests, run `renderDigest`, then `setTargets` with a wave from the spiral centre (centre to edge in `duration.wave`), and `addHeat` on `footprintCellsFor(flipped)`. The DOM readout already uses the same timing.
-4. **1.7 Opening and actuator.**
-5. **1.8 Review and measurement.** Screenshots; Sanjay measures frame times in a normal browser; his visual sign-off.
+1. **1.8 sign-off** (`docs/PHASE1_SIGNOFF.md`): Sanjay's frame times, phone check and first-time viewer; his decision on the look (D-009, D-010, D-021, D-040). Record numbers under Measurements.
+2. **Polish from the sign-off:** judge the opening in motion (the Plan-shot start is still a dim plate rather than a dark bed with one lit pin), chamfer glints and contrast, relief height, and the shadow-step define that recompiles on a tier drop (D-042).
+3. **Phase 2, after sign-off:** extract full entries for CI Doctor, FileGuard and VolEdge from their READMEs into `docs/CONTENT.md`, then the content schema, the sections and the case-study template (`docs/ROADMAP.md`).
 
 ## Questions for Sanjay
 
@@ -63,47 +60,45 @@ node scripts/shots.mjs phase1   # review screenshots, dev server must be running
 
 ## Risks to watch
 
-1. **The "grid of cubes" look.** The field must read as a machined instrument, not a creative-coding demo. Judge it in Phase 1 renders before building further.
+1. **The "grid of cubes" look.** The first art-direction pass reads as a lit instrument, not a demo (`docs/shots/phase1-stills/`). Keep judging from stills, in grey as well as colour.
 2. **One object for seven sections.** Shots, light and field modes must change enough between sections.
-3. **Main-thread cost of the CPU simulation at High tier.** Measured at 0.26 ms per frame in Node (below); confirm in the browser in 1.8. GPU simulation is the fallback (D-004).
-4. **Text over the scene.** Composition plus contrast sampling, with scrims only where unavoidable.
+3. **Main-thread cost at High tier.** 0.26 ms per simulation step in Node; confirm in the browser in 1.8.
+4. **Text over the scene.** The hero keeps the field in its own slot; later sections need the contrast sampling.
 5. **Content gaps.** Unconfirmed details stay hidden rather than padded.
 
 ## Environment notes
 
 - Sanjay's machine: Apple M3. Node 24.24.0 through nvm for this project; his default stays 25.2.1 (D-031). npm 11.21.3 under Node 24.
-- Playwright Chromium (build 1255) is installed in `~/Library/Caches/ms-playwright`.
-- `.claude/launch.json` (ignored by git, machine-specific) runs `next dev` on port 3100 with Node 24 for the Claude desktop app's browser pane.
-- A stray `package-lock.json` sits in Sanjay's home folder (not part of this project); `next.config.ts` pins `turbopack.root` so Next.js ignores it.
+- Playwright Chromium (build 1255) is installed. `scripts/stills.mjs` launches it with `--use-angle=metal` to render on the GPU; headless Chromium otherwise reports a software renderer (Lite, D-039).
+- The built-in browser pane only renders WebGL while the session is open in a window.
+- `.claude/launch.json` (ignored by git) runs `next dev` on port 3100 with Node 24.
+- A stray `package-lock.json` sits in Sanjay's home folder; `next.config.ts` pins `turbopack.root`.
 - `next dev` maintains a Next.js block at the end of `AGENTS.md`; leave it.
-- Blender 5.3 was installed with Homebrew for the previous attempt. Not needed by this concept.
-- The previous attempt lives in `~/Desktop/portfolio-kit` (private repository `sanjay7978/sanjay-portfolio`). Do not copy code from it (D-027).
+- The previous attempt lives in `~/Desktop/portfolio-kit`. Do not copy code from it (D-027).
 
 ## In progress
 
 | Agent | Branch | Task | Paths | Since |
 |---|---|---|---|---|
-| | | | | |
+| Claude | `claude/p1-review-and-field` | Review fixes and 1.4 to 1.6, waiting for Sanjay's OK to commit | `src/`, `tests/`, `scripts/`, `docs/` | 2026-12-09 |
 
 ## Measurements
 
 | What | Result | Conditions |
 |---|---|---|
 | `FieldSim.step(1/60)` at 192 × 108 (20,736 pins, 2 substeps) | 0.258 ms, mean of 20 calls | Node 24 under Vitest, Apple M3, 2026-12-09. Not a browser measurement. |
+| Shader programs across the first digest change | 6 before, 6 after | Reported by the implementing agent from a dev build, 2026-12-09. Not yet re-checked. |
 
 Browser frame times are measured in 1.8, in a normal browser window, with device, browser and version, viewport, DPR and tier, median of three runs.
 
 ## Session log
 
-- **2026-12-09, Claude (Phase 0):** inspected four reference sites fully and studiolumio.com partly (entering it means accepting analytics cookies); reviewed the previous attempt and Sanjay's feedback; gathered verified content; checked package versions, peer ranges and font axes; computed contrast ratios and `sha256("sanjay")`; wrote all documentation.
-- **2026-12-09, Claude (Phase 1.1 to 1.3):**
-  - Recorded Sanjay's approvals and answers (D-028 to D-032).
-  - Installed Node 24 through nvm, initialized git, scaffolded Next.js 16.5.1 to match its own template (D-033, D-034).
-  - Built tokens, fonts, header, hero, the live digest, the split-flap readout and the 2D spiral.
-  - A Sonnet subagent wrote the pure modules and 55 unit tests.
-  - Added 8 Playwright tests including axe; the production build prerenders `/` as static.
-  - Saved review screenshots to `docs/shots/phase1/`.
-  - At Sanjay's request, created the private repository, pushed `main` (root commit) and `claude/p1-hero` (four commits plus this handoff update), and opened pull request #1.
-- **2026-12-09:** Sanjay merged pull request #1; its CI run passed. Local `main` is synced. This handoff edit is not committed yet: include it in the next branch.
-
-- **2026-12-09, Codex:** Completed the [independent Phase 1.3 review](REVIEW_PHASE_1.3.md). First address the 320 px digest overflow, focused-input shift and ambiguous clear state, then test the phone composition and judge the first unheated Raking still in 1.5. Recommendations await implementation and visual sign-off.
+- **2026-12-09, Claude (Phase 0):** research, direction and all documentation.
+- **2026-12-09, Claude (Phase 1.1 to 1.3):** Node 24, scaffold, tokens, hero, digest, 2D spiral; pull request #1, merged with CI passing.
+- **2026-12-09, Codex:** independent review of 1.3 (`docs/REVIEW_PHASE_1.3.md`).
+- **2026-12-09, Claude (review response and 1.4 to 1.6):**
+  - Accepted most of the review: 320 px reflow, a stable input, phone composition, the empty-input hash and reset state, accurate copy, 44 px targets, the caption, interruption-safe waves (D-036 to D-038).
+  - A Sonnet subagent built the WebGL shell, the field, lighting and camera from a written spec, and fixed early heat arrival in `FieldSim`.
+  - Claude art-directed from stills: framing on the relief, a pool of light, obsidian dissolve, a low front-left key, Heat Blue reflectance (D-040, D-041).
+  - All checks pass: lint, type-check, 85 unit, build, 18 end-to-end. Nothing committed since the review.
+- **2026-12-09, Claude (1.7 and the comparison):** a Sonnet subagent built the opening and the pointer actuator from a spec; Claude reviewed frames on the GPU and changed the light sweep's start (grazing, back left), darkened the overhead panel, enlarged the actuator and the hero instrument (D-043, D-044). Compared Bitfield with portfolio-kit from live renders (`docs/RESEARCH.md`). Wrote the sign-off kit. All checks pass: lint, type-check, 94 unit, build, 18 end-to-end. Not committed yet.

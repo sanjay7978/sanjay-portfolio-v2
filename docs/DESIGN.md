@@ -55,7 +55,7 @@ Core palette: **Obsidian, Graphite, Titanium, Pearl, Heat Blue.** Contrast ratio
 **Scene colour**
 - Titanium pins: metal, base reflectance (linear RGB) about (0.55, 0.53, 0.50).
 - Plinth: anodized graphite aluminium, base about (0.035, 0.037, 0.042), metal, roughness 0.45.
-- Heat tint: thin-film interference on a pin that just changed state, film thickness about 300 nm so it reads blue-violet, intensity equal to the pin's heat. Heat starts at 1 and halves every 220 ms.
+- Heat tint: a pin that just changed state blends its metal reflectance toward Heat Blue (85% at full heat), so the tint appears only where light catches the metal. Heat starts at 1 and halves every 220 ms. Physical thin-film iridescence rendered green-teal at practical settings (D-041).
 - Light colour temperatures: key 5200 K, rim 7500 K, studio softboxes 5600 K. No coloured lights.
 - The void is obsidian. Fog, if any, is obsidian. Nothing in the scene is tinted for mood.
 
@@ -187,13 +187,14 @@ Case study:
 ## Materials, light and camera
 
 ### The object
-- Square pins on a 1-unit pitch, 0.86 units wide (0.14 gap), travel from -1 to +6 units, top edges chamfered 0.08 units at 45°.
-- Mounted in a chamfered plinth of anodized graphite aluminium whose top sits 0.5 units below the pins' rest height.
+- Square pins on a 1-unit pitch, 0.9 units wide (0.1 gap), travel from -1 to +6 units, top edges chamfered 0.08 units at 45°.
+- Mounted in a chamfered plinth of anodized graphite aluminium whose top sits 0.5 units below the pins' rest height. The plinth stays hidden in the hero; it is revealed in the closing Monolith shot.
 - Pin finishes: tops brushed (roughness 0.22, anisotropy 0.5 along the field's x axis), chamfers polished (0.10), sides bead-blasted (0.38). One material; the finish is chosen per vertex by a facet attribute.
 - Field resolution per quality tier is defined in `ARCHITECTURE.md`.
 
 ### Light
-- A black studio. A long key softbox high at the back left rakes across the field; a large, very dim overhead softbox gives the chamfers their reflections; a rim strip behind adds edge highlights.
+- A black studio. The key comes low (about 28°) from the front left: every pin top is flat, so the relief reads through lit sides, dark sides and cast shadows. A high front strip lights the chamfers that face the camera; the overhead panel is very dim so tops reflect darkness; a low rim strip behind adds edge highlights.
+- The light is a pool (D-040): full strength over the relief, falling to nothing at 1.32 times its radius, and unlit pins take the page's obsidian, so the bed shows no edge. The hero camera frames the relief disc, not the whole field, inside the DOM slot.
 - The environment is generated at start-up from emissive rectangles (no HDRI download). The key is also a directional light, used by the pin shader's heightfield shadows.
 - Tone mapping: AgX, exposure 1.0, to be A/B tested against Khronos PBR Neutral in Phase 1.
 
@@ -282,17 +283,21 @@ Applies when the operating system asks for it or the site's Motion setting is Re
 
 ### I-1 Pointer actuator
 - **Trigger:** the pointer over the visible field (hit-tested analytically against the field plane, not by mesh raycasting).
-- **Response:** pins within a radius of 6 pins (4 on phones) sink by up to 2.2 units with a Gaussian falloff; pressing deepens it to 3.5; pointer velocity leaves a short wake (about 120 ms). Driven by the `actuator` spring.
+- **Response:** pins within a radius of 8 pins (5 on phones) sink by up to 2.8 units with a Gaussian falloff; pressing deepens it to 4.0 (enlarged after the first renders, D-044); pointer velocity leaves a short wake (about 120 ms). Driven by the `actuator` spring.
 - **Touch:** engages only when a touch starts on the field in the hero or the Lab and holds for 180 ms. Otherwise the touch scrolls the page (`touch-action: pan-y`).
 - **Accessibility:** decorative, carries no information, needs no keyboard equivalent.
 
 ### I-2 Digest
-- **Control:** a real `<input type="text">`, label "Type anything to hash it", helper "SHA-256, computed in your browser. Nothing you type leaves this page." `maxlength` 512.
+- **Control:** a real `<input type="text">` prefilled with `sanjay`, label "Change one character, or type anything", helper "SHA-256, computed in your browser. Nothing you type leaves this page." `maxlength` 512, at least 16 px text so iOS does not zoom.
 - **On every input event** (and on `compositionend` for IME input): encode as UTF-8, hash with `crypto.subtle.digest('SHA-256')`, read the 256 bits most significant first, compare with the previous bits, mark the flipped positions.
 - **Field:** bit *i* sits at spiral position *i*, radius `c·√(i + 0.5)`, angle `i × 137.50776°`, centre outward. A 1-bit raises a Gaussian dome of 2.6 units; a 0-bit leaves a shallow dimple of 0.8. Width σ is 0.42 of the nearest-neighbour spacing. Flipped positions get heat 1 and their wave delay grows with radius, so every change spreads from the centre.
-- **Readout:** the hex digest (split-flap), the counter "N of 256 bits changed", and, after the first change, one sentence: "Change one character and about half of the bits flip. That is why a hash can prove a file has not changed."
+- **What is hashed:** exactly the field's text, including the empty string (D-036). Nothing falls back to the seed.
+- **Readout, in order of weight:** the result line in Lead size ("One character changed 126 of 256 bits" for a single replaced, inserted or deleted character, otherwise "N of 256 bits changed"; at rest on the seed, "122 of 256 bits are 1"); the hex digest (split-flap); a note ("To check a file, compare its hash with a trusted copy. Any change flips about half the bits.", or "That is the hash of an empty input."). The note always reserves three lines, so the first edit never moves the input.
+- **Figure caption:** "Each dot is one bit of the hash, from the centre out: filled for 1, a ring for 0." With the 3D field: "Each pin is one bit … raised for 1, sunk for 0."
+- **Interrupted waves:** every dot, pin and hex character has a fixed delay set by its position on the spiral, so a newer wave never overtakes an older one; each element changes from what it currently shows to the newest digest when the wave reaches it (D-037).
 - **Screen readers:** a polite live region announces the counter, at most once every 1.5 s.
-- **Reset:** Escape or an empty field returns to `sanjay`.
+- **Reset:** Escape restores `sanjay` and the resting result line; the live region says "Back to sanjay." Clearing the field shows the empty-string hash.
+- **Layout:** on desktop the panel and the figure share a bottom edge (input, field, result on one line of sight); on phones the figure shrinks to 264 px so the input and its privacy line are above the fold at 390 × 844; below 22 rem the hex readout wraps to two groups per row.
 - **Failure:** where `crypto.subtle` is unavailable (an insecure context such as a LAN IP in development), a small tested JavaScript SHA-256 takes over.
 
 ### I-3 Section navigation

@@ -173,7 +173,7 @@ Camera shots, lenses and light values are defined in `DESIGN.md` (Materials, lig
 - **Field and camera:** when the 3D code and its compiled shaders are ready (measured, never padded), one pin at the centre rises and catches the key light: the first bit. A wavefront spreads from it and the field rises into the relief of `sha256("sanjay")`. The camera starts in **Plan** (top-down, the field reads like a bitmap) and tilts down to **Raking** as the wave travels, so a flat image becomes an object.
 - **Light:** the key light's angle sweeps across the pin chamfers during the tilt, so highlights travel.
 - **Motion:** about 2.4 s in total. Any input (scroll, key, pointer, touch) completes it instantly.
-- **Sync:** each hex character of the digest flips at the moment the wave reaches the four bits it encodes.
+- **Sync:** each hex character of the digest flips at the moment the wave reaches the four bits it encodes. The opening itself does not replay the readout: it is on screen from first paint (D-043).
 - **Sound:** silent unless sound was enabled in an earlier visit.
 - **If the 3D is not ready within 2.5 s of first paint,** skip the opening and fade the finished field in when it is ready.
 - **Reduced motion:** the final frame, no wave, no camera move.
