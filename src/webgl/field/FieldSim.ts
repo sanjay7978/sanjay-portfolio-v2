@@ -118,8 +118,11 @@ export class FieldSim {
     } else {
       for (let i = 0; i < this.count; i++) {
         if (this.pendTargetAt[i] === Infinity) this.pendTargetCount++;
+        const at = this.startAt(i, schedule);
         this.pendTarget[i] = next[i];
-        this.pendTargetAt[i] = this.startAt(i, schedule);
+        this.pendTargetAt[i] = at;
+        // Heat still pending belongs to the superseded wave: it must not land before the new height does.
+        if (this.pendHeatAt[i] !== Infinity) this.pendHeatAt[i] = at;
       }
     }
     this.asleep = false;
@@ -137,8 +140,9 @@ export class FieldSim {
           this.pendHeat[c] = Math.min(1, amount);
           this.pendHeatAt[c] = at;
         } else {
-          this.pendHeat[c] = Math.min(1, this.pendHeat[c] + amount);
-          this.pendHeatAt[c] = Math.min(this.pendHeatAt[c], at);
+          // A newer heat replaces the pending one, so it arrives with the newest wave.
+          this.pendHeat[c] = Math.min(1, amount);
+          this.pendHeatAt[c] = at;
         }
       }
     }

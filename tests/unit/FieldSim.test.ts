@@ -92,6 +92,31 @@ describe("FieldSim", () => {
     expect(sim.awake).toBe(false);
   });
 
+  it("superseded waves never leave heat landing before the final height", () => {
+    const cols = 12;
+    const rows = 10;
+    const sim = new FieldSim({ cols, rows });
+    // Origin far outside the grid: every pin arrives about 1 s later, so nothing lands before the last call.
+    const schedule = { originX: -100, originY: 5, speed: 100 };
+    const targets = [1, 2, 3].map((k) => new Float32Array(cols * rows).map((_, i) => k + (i % 7) * 0.05));
+    targets.forEach((t, k) => {
+      sim.setTargets(t, schedule);
+      const cells = Array.from({ length: cols * rows }, (_, i) => i).filter((i) => (i + k) % 3 === 0);
+      sim.addHeat(cells, 1, schedule);
+      run(sim, 0.1);
+    });
+    const last = targets[2];
+    let steps = 0;
+    while (sim.awake && steps++ < 2000) {
+      sim.step(1 / 60);
+      for (let i = 0; i < sim.count; i++) {
+        if (sim.heat[i] > 0) expect(sim.target[i]).toBe(last[i]);
+      }
+    }
+    expect(sim.awake).toBe(false);
+    for (let i = 0; i < sim.count; i++) expect(sim.height[i]).toBeCloseTo(last[i], 2);
+  });
+
   it("times step(1/60) on 192x108", () => {
     const sim = new FieldSim({ cols: 192, rows: 108 });
     sim.setTargets(new Float32Array(sim.count).fill(1));
