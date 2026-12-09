@@ -1,0 +1,44 @@
+.spiral {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  overflow: visible;
+}
+
+.one,
+.zero {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.25px;
+  /* A dot changes state when the wave reaches it (--d is set only on flipped dots). */
+  transition:
+    fill var(--duration-instant) var(--ease-out) var(--d, 0ms),
+    stroke var(--duration-instant) var(--ease-out) var(--d, 0ms);
+}
+
+.one {
+  fill: var(--color-pearl);
+  stroke: var(--color-pearl);
+}
+
+.zero {
+  fill: transparent;
+  stroke: var(--color-steel);
+}
+
+/* Heat: a flipped dot flares heat blue as the wave passes, then cools. */
+.heat {
+  fill: var(--color-heat-blue);
+  opacity: 0;
+  pointer-events: none;
+  animation: heat 660ms var(--ease-out) var(--d, 0ms) forwards;
+}
+
+@keyframes heat {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+  }
+}

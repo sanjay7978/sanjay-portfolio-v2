@@ -1,0 +1,77 @@
+.readout {
+  margin-top: var(--space-5);
+  color: var(--color-pearl);
+  font-family: var(--font-chivo-mono), ui-monospace, monospace;
+  font-size: var(--type-data-large-size);
+  line-height: var(--type-data-large-line-height);
+  letter-spacing: var(--type-data-large-tracking);
+  font-weight: var(--type-data-large-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.chars {
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  column-gap: 1.1ch;
+  row-gap: 0.2em;
+}
+
+.group {
+  display: inline-flex;
+}
+
+.cell {
+  position: relative;
+  display: inline-block;
+  min-width: 1ch;
+  perspective: 12em;
+}
+
+.old,
+.new {
+  display: inline-block;
+  backface-visibility: hidden;
+}
+
+/* Each flip is two halves of 45 ms: the old character folds away, the new one folds in. */
+.old {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  animation: flip-out 45ms var(--ease-in) var(--d, 0ms) forwards;
+}
+
+.new {
+  transform-origin: 50% 0%;
+  animation:
+    flip-in 45ms var(--ease-out) calc(var(--d, 0ms) + 45ms) both,
+    cool 660ms var(--ease-out) calc(var(--d, 0ms) + 45ms) both;
+}
+
+@keyframes flip-out {
+  to {
+    transform: rotateX(-90deg);
+    opacity: 0;
+  }
+}
+
+@keyframes flip-in {
+  from {
+    transform: rotateX(90deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* A changed character arrives warm (heat blue) and cools to pearl over three heat half-lives. */
+@keyframes cool {
+  from {
+    color: var(--color-heat-blue-light);
+  }
+  to {
+    color: var(--color-pearl);
+  }
+}

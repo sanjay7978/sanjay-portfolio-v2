@@ -1,0 +1,28 @@
+.skip {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: var(--z-skip);
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-pearl);
+  color: var(--color-obsidian);
+  font-size: var(--type-small-size);
+  font-weight: 500;
+  text-decoration: none;
+  clip-path: polygon(
+    var(--layout-chamfer) 0,
+    calc(100% - var(--layout-chamfer)) 0,
+    100% var(--layout-chamfer),
+    100% calc(100% - var(--layout-chamfer)),
+    calc(100% - var(--layout-chamfer)) 100%,
+    var(--layout-chamfer) 100%,
+    0 calc(100% - var(--layout-chamfer)),
+    0 var(--layout-chamfer)
+  );
+  transform: translateY(-200%);
+
+  &:focus-visible {
+    transform: none;
+    outline-offset: 4px;
+  }
+}
