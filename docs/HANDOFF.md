@@ -6,7 +6,8 @@ The live status of the project. Read it first; update it last.
 
 - **Phase:** 1, signature prototype. Steps 1.1 to 1.3 are done (2026-12-09); 1.4 to 1.8 are next.
 - **Gate:** on 2026-12-09 Sanjay approved Bitfield (D-001), chose AI engineering as the positioning (D-028), picked the projects (D-029, D-030) and approved installing what the project needs. Type, palette and mark (D-009, D-010, D-021) are confirmed at the Phase 1 visual sign-off.
-- **Code:** a Next.js 16.5.1 app whose hero works fully in the DOM: name, lead, live SHA-256 digest with split-flap readout, and a 2D spiral of the bits. The 3D field is not built yet. Git is initialized on `main` with nothing committed and no remote.
+- **Code:** a Next.js 16.5.1 app whose hero works fully in the DOM: name, lead, live SHA-256 digest with split-flap readout, and a 2D spiral of the bits. The 3D field is not built yet.
+- **Repository:** private, https://github.com/sanjay7978/sanjay-portfolio-v2. The work is on `claude/p1-hero` in pull request #1, waiting for Sanjay to merge; `main` holds only the root commit until then. CI runs lint, unit tests, build, type-check and Playwright on every pull request.
 
 ## How to run
 
@@ -58,8 +59,7 @@ node scripts/shots.mjs phase1   # review screenshots, dev server must be running
 6. Dates and credential links for OCI AI Foundations Associate and AWS Certified Cloud Practitioner?
 7. Do you want a portrait on the site?
 8. Do you have a domain in mind?
-9. Shall the work so far be committed and pushed to a new private GitHub repository? The CI workflow waits for it.
-10. Optional: may the isolated browser accept studiolumio.com's analytics cookies to finish that analysis?
+9. Optional: may the isolated browser accept studiolumio.com's analytics cookies to finish that analysis?
 
 ## Risks to watch
 
@@ -102,4 +102,5 @@ Browser frame times are measured in 1.8, in a normal browser window, with device
   - Built tokens, fonts, header, hero, the live digest, the split-flap readout and the 2D spiral.
   - A Sonnet subagent wrote the pure modules and 55 unit tests.
   - Added 8 Playwright tests including axe; the production build prerenders `/` as static.
-  - Saved review screenshots to `docs/shots/phase1/`. Nothing committed.
+  - Saved review screenshots to `docs/shots/phase1/`.
+  - At Sanjay's request, created the private repository, pushed `main` (root commit) and `claude/p1-hero` (four commits plus this handoff update), and opened pull request #1.
