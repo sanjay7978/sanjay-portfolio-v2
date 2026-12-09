@@ -1,0 +1,81 @@
+.figure {
+  grid-area: figure;
+  justify-self: center;
+  width: min(100%, 520px);
+}
+
+@media (min-width: 1024px) {
+  .figure {
+    align-self: center;
+    width: min(100%, 74svh);
+  }
+}
+
+.panel {
+  grid-area: panel;
+  align-self: end;
+  max-width: 46ch;
+}
+
+.label {
+  display: block;
+  color: var(--color-titanium);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  font-weight: var(--type-small-weight);
+  font-variation-settings: "wdth" var(--type-small-width);
+}
+
+.input {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-2);
+  padding: var(--space-3) 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-steel);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-pearl);
+  font-family: var(--font-chivo-mono), ui-monospace, monospace;
+  font-size: var(--type-data-large-size);
+  line-height: var(--type-data-large-line-height);
+  font-weight: 400;
+  transition: border-color var(--duration-fast) var(--ease-out);
+
+  &:hover {
+    border-bottom-color: var(--color-titanium-dim);
+  }
+
+  /* An underlined field takes a 2 px heat-blue underline as its focus ring (5.29:1 on obsidian). */
+  &:focus-visible {
+    outline: none;
+    border-bottom-color: transparent;
+    box-shadow: inset 0 -2px 0 var(--color-heat-blue);
+  }
+}
+
+.help {
+  margin-top: var(--space-2);
+  color: var(--color-titanium-dim);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  font-variation-settings: "wdth" var(--type-small-width);
+}
+
+.count {
+  margin-top: var(--space-3);
+  color: var(--color-titanium);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  font-weight: var(--type-small-weight);
+  font-variation-settings: "wdth" var(--type-small-width);
+}
+
+.note {
+  margin-top: var(--space-2);
+  max-width: 44ch;
+  color: var(--color-titanium-dim);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  font-variation-settings: "wdth" var(--type-small-width);
+}
