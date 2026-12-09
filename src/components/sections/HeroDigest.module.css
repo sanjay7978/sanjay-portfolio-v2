@@ -1,20 +1,47 @@
+/* The figure is the instrument; the panel is its control and readout. On desktop they share a
+   bottom edge so the eye reads input → field → result along one line. */
+
+/* Phones: a smaller instrument, centred, with its caption on the text margin, so the input and
+   its privacy line stay above the fold at 390 × 844. */
 .figure {
   grid-area: figure;
-  justify-self: center;
-  width: min(100%, 520px);
 }
 
-@media (min-width: 1024px) {
-  .figure {
-    align-self: center;
-    width: min(100%, 74svh);
-  }
+.slot {
+  position: relative;
+  aspect-ratio: 1;
+  width: min(100%, 264px);
+  margin-inline: auto;
+}
+
+.caption {
+  margin-top: var(--space-4);
+  max-width: 40ch;
+  color: var(--color-titanium-dim);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  font-variation-settings: "wdth" var(--type-small-width);
 }
 
 .panel {
   grid-area: panel;
-  align-self: end;
   max-width: 46ch;
+}
+
+@media (min-width: 1024px) {
+  .figure {
+    align-self: end;
+    justify-self: end;
+    width: min(100%, 74svh);
+  }
+
+  .slot {
+    width: 100%;
+  }
+
+  .panel {
+    align-self: end;
+  }
 }
 
 .label {
@@ -29,6 +56,7 @@
 .input {
   display: block;
   width: 100%;
+  min-height: 44px;
   margin-top: var(--space-2);
   padding: var(--space-3) 0;
   border: 0;
@@ -37,7 +65,7 @@
   background: transparent;
   color: var(--color-pearl);
   font-family: var(--font-chivo-mono), ui-monospace, monospace;
-  font-size: var(--type-data-large-size);
+  font-size: max(16px, var(--type-data-large-size)); /* 16 px minimum stops iOS zooming on focus */
   line-height: var(--type-data-large-line-height);
   font-weight: 400;
   transition: border-color var(--duration-fast) var(--ease-out);
@@ -62,17 +90,21 @@
   font-variation-settings: "wdth" var(--type-small-width);
 }
 
-.count {
-  margin-top: var(--space-3);
-  color: var(--color-titanium);
-  font-size: var(--type-small-size);
-  line-height: var(--type-small-line-height);
-  font-weight: var(--type-small-weight);
-  font-variation-settings: "wdth" var(--type-small-width);
+/* The result is the point of the experiment, so it outranks the helper. */
+.result {
+  margin-top: var(--space-6);
+  margin-bottom: var(--space-3);
+  font-size: var(--type-lead-size);
+  line-height: var(--type-lead-line-height);
+  letter-spacing: var(--type-lead-tracking);
+  font-weight: var(--type-lead-weight);
+  font-variation-settings: "wdth" var(--type-lead-width);
 }
 
+/* Space for three lines is always reserved, so the first edit never moves the input. */
 .note {
-  margin-top: var(--space-2);
+  min-height: calc(var(--type-small-line-height) * 3em);
+  margin-top: var(--space-3);
   max-width: 44ch;
   color: var(--color-titanium-dim);
   font-size: var(--type-small-size);
