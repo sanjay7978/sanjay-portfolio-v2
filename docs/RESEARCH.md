@@ -130,3 +130,21 @@ Read on 2026-12-09 from its `README.md`, `MEMORY.md`, `docs/ART_DIRECTION.md` an
 
 **What we carry over:** the verified content inventory (now `docs/CONTENT.md`) and the lessons above.
 **What we leave behind:** particles, the space setting, the black hole, the Ember palette, Clash Display and JetBrains Mono. The new site must not look like a second version of the first.
+
+## Comparison with portfolio-kit (2026-12-09)
+
+Both rendered on the same Apple M3 GPU at 1440 × 900 (screenshots in the session scratchpad; not committed). Scores out of 10 are Claude's judgement for Sanjay's question "is this one better in terms of UI?".
+
+| | portfolio-kit | Bitfield (hero only) |
+|---|---|---|
+| First-glance spectacle | 8 | 6 |
+| Originality | 5 | 8 |
+| Connection to his work | 4 | 9 |
+| Typography and hierarchy | 6 | 8 |
+| Clarity | 5 | 8 |
+| Interaction that means something | 5 | 8 |
+| Works without 3D, accessibility | 6 | 9 |
+| Performance headroom | 4 | 8 (by design, unmeasured) |
+| Completeness | 9 | 2 |
+
+portfolio-kit's hero sets an all-caps headline over a particle sphere with a glowing core and lens flare, framed by monospace status text (scene numbers, coordinates, a clock); its project scenes float asteroids around glowing plinths. It is complete and impressive, but its vocabulary is the genre's, and its visuals are metaphors unrelated to the work. Bitfield's direction is stronger on every axis except spectacle and completeness; D-044 and the opening address the first, Phases 2 and 3 the second.

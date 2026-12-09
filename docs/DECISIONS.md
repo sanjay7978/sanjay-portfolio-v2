@@ -201,3 +201,50 @@ Technical decisions marked Accepted were made in Phase 0 on verified facts and c
 - **Status:** Accepted, 2026-12-09
 - **Decision:** `scripts/shots.mjs` captures each phase's review screenshots at the four review viewports plus reduced motion, using Playwright's full Chromium (`channel: "chromium"`), into `docs/shots/<phase>/`.
 - **Why:** the browser pane changes size while it works, so its screenshots are not repeatable.
+
+### D-036 Hash exactly what the field shows
+- **Status:** Accepted, 2026-12-09 (from Codex's review, P1)
+- **Decision:** the digest is always the SHA-256 of the field's current text, including the empty string. Escape restores the seed and a distinct resting state.
+- **Why:** falling back to the seed when the field was empty showed a hash that did not belong to what the visitor saw. On a site whose thesis is "show the proof", the readout must never mislead. Supersedes the "empty field returns to sanjay" rule in I-2.
+
+### D-037 Fixed wave delays; latest digest wins
+- **Status:** Accepted, 2026-12-09 (from Codex's review, P1)
+- **Decision:** each dot, pin and hex character waits a delay fixed by its spiral position (pins: distance from the centre), never by which bits flipped. When a newer digest arrives, each element changes from what it currently shows straight to the newest value as the newest wave reaches it. Pending heat moves with its pin's new arrival time.
+- **Why:** with flip-dependent delays a later wave could overtake an earlier one, so digits could jump backward and heat could land before heights changed. Fixed delays make interruption well-defined in all three renderers.
+
+### D-038 Response to Codex's Phase 1.3 review
+- **Status:** Accepted, 2026-12-09
+- **Accepted and done:** 320 px overflow (container query, two groups per row); input moving on the first edit (reserved note space, shared bottom edge); phone composition (smaller figure, input above the fold at 390 × 844); ambiguous clear and reset (D-036); the overclaiming explanation (new copy, single-character wording); 44 px header targets; a stronger result line and a functional label ("Change one character, or type anything"); a caption that says what the dots are; interrupted waves (D-037); pending hashes discarded after unmount.
+- **Accepted for 1.4 to 1.6:** a still contact sheet (Plan and Raking, desktop and portrait, heat off, post off, grayscale check) before choreography; one event across DOM and field with heat confined to changed footprints; a governor that never samples sleep.
+- **Deferred:** the opening around the visitor's first action (1.7); the first-time-viewer test and real-phone keyboard check (Sanjay, at the 1.8 sign-off); the hero lead's wording (Sanjay, question 3); device measurements (1.8).
+- **Not adopted:** moving the input above the figure on phones; shrinking the figure was enough. The figure keeps its place between the introduction and the control, so the order stays identity, object, instrument.
+
+### D-039 Software renderers get Lite
+- **Status:** Accepted, 2026-12-09
+- **Decision:** a renderer string naming SwiftShader or llvmpipe means tier 0 (Lite), even if the performance-caveat check passes.
+- **Why:** headless Chromium passed the caveat check, rendered tier 3 on the CPU and starved the page; two end-to-end tests failed until this rule existed. `?tier=` still forces a tier for screenshots.
+
+### D-040 Hero framing: a pool of light on the relief
+- **Status:** Accepted, 2026-12-09
+- **Decision:** in the hero the camera frames the digest relief, not the whole field; light is full over the relief and falls to nothing at 1.32 times its radius; unlit pins and the outer four rows take the page's obsidian; the plinth stays hidden. The relief radius is 0.84 of half the grid's shorter side, and pins are 0.9 units wide.
+- **Why:** fitting the whole 192 × 108 field into the slot made each pin about 3 px, so the bed read as texture and the relief as scribbles. A visible slab read as a product on a table. Codex suggested showing a plinth edge to establish thickness; that is saved for the closing Monolith shot, where the storyboard reveals the whole object for the first time.
+
+### D-041 Heat as a reflectance tint
+- **Status:** Accepted, 2026-12-09. Supersedes the thin-film detail of the heat tint in D-010.
+- **Decision:** heat blends the pin's metal reflectance toward the Heat Blue token (85% at full heat). No iridescence.
+- **Why:** three.js thin-film iridescence at the planned settings rendered green-teal, off-brand, and its colour depends on hard-to-tune film thickness. The tint stays physical in behaviour (it shows only where light reflects) and matches the interface accent exactly.
+
+### D-042 Lint suppressions in R3F files
+- **Status:** Accepted, 2026-12-09
+- **Decision:** four files under `src/webgl` disable `react-hooks/immutability` or `react-hooks/set-state-in-effect` at file level, each with a reason: R3F mutates three.js objects imperatively and creates GPU resources in effects. Narrow them to line level if the rules start catching real bugs.
+- **Known limitation:** a tier drop compiles a new pin program, because the shadow step count is a define. Making it a uniform loop bound would remove that compile; revisit in 1.8 if a drop is ever measured as a hitch.
+
+### D-043 The opening as built
+- **Status:** Accepted, 2026-12-09
+- **Decision:** the opening starts when the shaders are compiled. A flat bed in the overhead Plan shot; the centre pin rises (0 to 240 ms); the seed relief follows as a wave that crosses the relief in about 1.4 s; the camera tilts to Raking and the key light sweeps from a grazing back-left angle to its final front-left position (200 to 2200 ms). Any key, pointer press, wheel, touch, new digest or hidden tab jumps to the final state without moving focus. There is no opening under reduced motion, with `?freeze` or `?noopening`, or when WebGL became ready more than 2.5 s after navigation started.
+- **Deviations from the storyboard:** the hex readout does not replay during the opening, because it is already on screen from first paint (the DOM never waits for WebGL). The overhead studio panel is near black so flat tops stay dark in the Plan shot.
+
+### D-044 A larger instrument and a firmer actuator
+- **Status:** Accepted, 2026-12-09
+- **Decision:** on desktop the hero uses equal columns and the field's slot grows to 74% of the viewport height; the pointer actuator presses a radius of 8 pins (5 on phones), 2.8 units deep, 4.0 while pressed.
+- **Why:** compared side by side with portfolio-kit, the first frame read as too quiet; and the first actuator was too subtle to read as a response.

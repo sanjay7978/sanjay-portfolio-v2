@@ -4,6 +4,12 @@
   height: auto;
   aspect-ratio: 1;
   overflow: visible;
+  transition: opacity var(--duration-slow) var(--ease-out);
+}
+
+/* The 3D field took over this slot; the SVG stays in the layout for Lite mode and failures. */
+.hidden {
+  opacity: 0;
 }
 
 .one,

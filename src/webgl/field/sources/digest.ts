@@ -15,6 +15,14 @@ export interface DigestLayout {
   footprintWeights: Float32Array;
 }
 
+/** The relief's radius as a fraction of half the grid's shorter side; the camera frames this disc. */
+export const DIGEST_RADIUS_FRACTION = 0.84;
+
+/** Radius of the digest relief in cells for a grid (centre to outermost bump centre). */
+export function digestRadiusCells(cols: number, rows: number): number {
+  return DIGEST_RADIUS_FRACTION * (Math.min(cols, rows) / 2);
+}
+
 export function createDigestLayout(
   cols: number,
   rows: number,
@@ -22,7 +30,7 @@ export function createDigestLayout(
 ): DigestLayout {
   const centerX = opts.centerX ?? (cols - 1) / 2;
   const centerY = opts.centerY ?? (rows - 1) / 2;
-  const radiusCells = (opts.radiusFraction ?? 0.9) * (Math.min(cols, rows) / 2);
+  const radiusCells = (opts.radiusFraction ?? DIGEST_RADIUS_FRACTION) * (Math.min(cols, rows) / 2);
   const sigmaCells = (opts.sigmaFactor ?? 0.42) * nearestNeighbourSpacing() * radiusCells;
   const reach = 3 * sigmaCells;
   const inv2s2 = 1 / (2 * sigmaCells * sigmaCells);

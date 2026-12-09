@@ -69,3 +69,14 @@ export function hexCharDelayMs(
   }
   return n === 0 ? null : sum / n;
 }
+
+/**
+ * Static wave delay for hex character k (bits 4k..4k+3): the mean arrival time of its four bits.
+ * It depends only on position, never on which bits flipped, so a later wave can never overtake
+ * an earlier one at the same character (docs/DECISIONS.md, D-037).
+ */
+export function nibbleDelayMs(charIndex: number, durationMs: number): number {
+  let sum = 0;
+  for (let b = 0; b < 4; b++) sum += waveDelayMs(charIndex * 4 + b, durationMs);
+  return sum / 4;
+}

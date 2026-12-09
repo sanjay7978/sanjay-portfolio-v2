@@ -44,6 +44,12 @@ ol {
   list-style: none;
 }
 
+/* Page content sits above the fixed WebGL canvas (z-index 0). */
+main {
+  position: relative;
+  z-index: var(--z-page);
+}
+
 a {
   color: inherit;
   text-decoration-line: underline;

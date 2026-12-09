@@ -15,6 +15,7 @@ const viewports = [
   ["laptop", 1280, 800],
   ["tablet", 768, 1024],
   ["phone", 390, 844],
+  ["narrow", 320, 700],
 ];
 
 await mkdir(outDir, { recursive: true });
@@ -28,7 +29,7 @@ async function capture(name, width, height, { reducedMotion = "no-preference" } 
   const file = (state) => `${outDir}/${date}-${name}-${state}.png`;
   await page.screenshot({ path: file("seed") });
 
-  const input = page.getByLabel("Type anything to hash it");
+  const input = page.locator("#digest-input");
   await page.waitForFunction(() => !document.querySelector("#digest-input")?.hasAttribute("readonly"));
   await input.fill("sanjaY");
   await page.waitForTimeout(350);

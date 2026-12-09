@@ -1,5 +1,5 @@
 .readout {
-  margin-top: var(--space-5);
+  container-type: inline-size;
   color: var(--color-pearl);
   font-family: var(--font-chivo-mono), ui-monospace, monospace;
   font-size: var(--type-data-large-size);
@@ -16,6 +16,13 @@
   row-gap: 0.2em;
 }
 
+/* Four groups need about 35 characters of width; below that, two groups per row keep all 64 visible. */
+@container (width < 22rem) {
+  .chars {
+    grid-template-columns: repeat(2, max-content);
+  }
+}
+
 .group {
   display: inline-flex;
 }
@@ -27,25 +34,22 @@
   perspective: 12em;
 }
 
-.old,
-.new {
-  display: inline-block;
-  backface-visibility: hidden;
-}
-
-/* Each flip is two halves of 45 ms: the old character folds away, the new one folds in. */
+/* A flip is two halves of 45 ms, started when the wave reaches the character. */
 .old {
   position: absolute;
   inset: 0;
   transform-origin: 50% 100%;
-  animation: flip-out 45ms var(--ease-in) var(--d, 0ms) forwards;
+  backface-visibility: hidden;
+  animation: flip-out 45ms var(--ease-in) forwards;
 }
 
 .new {
+  display: inline-block;
   transform-origin: 50% 0%;
+  backface-visibility: hidden;
   animation:
-    flip-in 45ms var(--ease-out) calc(var(--d, 0ms) + 45ms) both,
-    cool 660ms var(--ease-out) calc(var(--d, 0ms) + 45ms) both;
+    flip-in 45ms var(--ease-out) 45ms both,
+    cool 660ms var(--ease-out) 45ms both;
 }
 
 @keyframes flip-out {
