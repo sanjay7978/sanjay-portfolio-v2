@@ -7,7 +7,7 @@ The live status of the project. Read it first; update it last.
 - **Phase:** 1, signature prototype. Steps 1.1 to 1.3 are done (2026-12-09); 1.4 to 1.8 are next.
 - **Gate:** on 2026-12-09 Sanjay approved Bitfield (D-001), chose AI engineering as the positioning (D-028), picked the projects (D-029, D-030) and approved installing what the project needs. Type, palette and mark (D-009, D-010, D-021) are confirmed at the Phase 1 visual sign-off.
 - **Code:** a Next.js 16.5.1 app whose hero works fully in the DOM: name, lead, live SHA-256 digest with split-flap readout, and a 2D spiral of the bits. The 3D field is not built yet.
-- **Repository:** private, https://github.com/sanjay7978/sanjay-portfolio-v2. The work is on `claude/p1-hero` in pull request #1, waiting for Sanjay to merge; `main` holds only the root commit until then. CI runs lint, unit tests, build, type-check and Playwright on every pull request.
+- **Repository:** private, https://github.com/sanjay7978/sanjay-portfolio-v2. Pull request #1 (Phase 0 docs and Phase 1.1 to 1.3) was merged into `main` on 2026-12-09 with CI passing. Start new work from `main` on a new branch. CI runs lint, unit tests, build, type-check and Playwright on every pull request.
 
 ## How to run
 
@@ -104,3 +104,6 @@ Browser frame times are measured in 1.8, in a normal browser window, with device
   - Added 8 Playwright tests including axe; the production build prerenders `/` as static.
   - Saved review screenshots to `docs/shots/phase1/`.
   - At Sanjay's request, created the private repository, pushed `main` (root commit) and `claude/p1-hero` (four commits plus this handoff update), and opened pull request #1.
+- **2026-12-09:** Sanjay merged pull request #1; its CI run passed. Local `main` is synced. This handoff edit is not committed yet: include it in the next branch.
+
+- **2026-12-09, Codex:** Completed the [independent Phase 1.3 review](REVIEW_PHASE_1.3.md). First address the 320 px digest overflow, focused-input shift and ambiguous clear state, then test the phone composition and judge the first unheated Raking still in 1.5. Recommendations await implementation and visual sign-off.
